@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#09111e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Mon Suivi Doux</title>
+  <style>
+    :root {
+      --bg: #080e1a;
+      --surface: #101a2e;
+      --surface-2: #162440;
+      --border: rgba(96, 165, 250, 0.18);
+      --text: #eef4ff;
+      --muted: #94a8c8;
+      --blue: #3b82f6;
+      --blue-bright: #60a5fa;
+      --blue-soft: rgba(59, 130, 246, 0.16);
+      --ok: #38bdf8;
+      --ok-soft: rgba(56, 189, 248, 0.15);
+      --radius: 20px;
+      --radius-sm: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background:
+        radial-gradient(circle at 85% -10%, rgba(59, 130, 246, 0.22), transparent 45%),
+        radial-gradient(circle at 10% 15%, rgba(14, 165, 233, 0.12), transparent 40%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding-bottom: 92px;
+    }
+
+    .app {
+      max-width: 540px;
+      margin: 0 auto;
+      padding: 20px 16px 24px;
+    }
+
+    header.top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    header.top h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .date-pill {
+      background: var(--blue-soft);
+      border: 1px solid var(--border);
+      color: var(--blue-bright);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+    }
+
+    .card-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 0 0 12px;
+      font-size: 1rem;
+      font-weight: 650;
+      color: var(--text);
+    }
+
+    .sub {
+      color: var(--muted);
+      font-size: 0.86rem;
+      margin: 0 0 12px;
+    }
+
+    /* Médicament du soir */
+    .med-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.22), rgba(16, 26, 46, 0.9));
+      border: 1px solid rgba(96, 165, 250, 0.35);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .med-info strong {
+      display: block;
+      font-size: 1rem;
+    }
+
+    .med-info span {
+      font-size: 0.85rem;
+      color: var(--blue-bright);
+    }
+
+    .med-btn {
+      border: 0;
+      border-radius: 999px;
+      padding: 12px 18px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      background: var(--blue);
+      color: #fff;
+      white-space: nowrap;
+      transition: transform 0.12s ease, background 0.2s ease;
+    }
+
+    .med-btn:active {
+      transform: scale(0.97);
+    }
+
+    .med-btn.taken {
+      background: var(--ok-soft);
+      color: var(--ok);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+    }
+
+    /* Humeur matin / midi / soir */
+    .moment-block {
+      padding: 12px 0;
+      border-top: 1px solid rgba(148, 168, 200, 0.12);
+    }
+
+    .moment-block:first-of-type {
+      border-top: 0;
+      padding-top: 0;
+    }
+
+    .moment-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .moment-status {
+      font-size: 0.8rem;
+      color: var(--blue-bright);
+    }
+
+    .mood-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+
+    .mood-btn {
+      background: var(--surface-2);
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      color: var(--text);
+      padding: 10px 4px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 0.72rem;
+      transition: all 0.15s ease;
+    }
+
+    .mood-btn .emoji {
+      font-size: 1.25rem;
+      line-height: 1.1;
+    }
+
+    .mood-btn.active {
+      background: var(--blue-soft);
+      border-color: var(--blue-bright);
+      color: #ffffff;
+      box-shadow: 0 0 0 1px rgba(96, 165, 250, 0.25);
+    }
+
+    textarea, input[type="time"], input[type="text"] {
+      width: 100%;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 11px 12px;
+      font-family: inherit;
+      font-size: 0.94rem;
+    }
+
+    textarea {
+      min-height: 76px;
+      resize: vertical;
+    }
+
+    textarea:focus, input:focus {
+      outline: none;
+      border-color: var(--blue-bright);
+    }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: var(--blue);
+      color: #fff;
+      border: 0;
+      border-radius: var(--radius-sm);
+      padding: 11px 16px;
+      font-size: 0.9rem;
+      font-weight: 650;
+      cursor: pointer;
+    }
+
+    .row-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    /* Graphique 7 jours */
+    .chart-wrap {
+      background: var(--surface-2);
+      border: 1px solid rgba(96, 165, 250, 0.14);
+      border-radius: var(--radius-sm);
+      padding: 12px 10px 6px;
+    }
+
+    .chart-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      overflow: visible;
+    }
+
+    .chart-legend {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .chart-avg {
+      color: var(--blue-bright);
+      font-weight: 600;
+    }
+
+    /* Historique */
+    .history-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px;
+      margin-bottom: 12px;
+    }
+
+    .history-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .history-date {
+      font-weight: 700;
+      font-size: 0.98rem;
+    }
+
+    .badge {
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .badge.ok {
+      background: var(--ok-soft);
+      color: var(--ok);
+    }
+
+    .badge.wait {
+      background: rgba(148, 168, 200, 0.14);
+      color: var(--muted);
+    }
+
+    .moments-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .moment-chip {
+      background: var(--surface-2);
+      border-radius: 12px;
+      padding: 8px;
+      text-align: center;
+      font-size: 0.8rem;
+    }
+
+    .moment-chip span {
+      display: block;
+      color: var(--muted);
+      font-size: 0.72rem;
+      margin-bottom: 2px;
+    }
+
+    .note-box {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(148, 168, 200, 0.12);
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+
+    /* Barre de navigation basse */
+    nav.bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(9, 16, 30, 0.94);
+      backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+      z-index: 20;
+    }
+
+    .nav-btn {
+      flex: 1;
+      background: transparent;
+      border: 0;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 6px;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+
+    .nav-btn.active {
+      color: var(--blue-bright);
+      background: var(--blue-soft);
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 84px;
+      transform: translateX(-50%) translateY(16px);
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--blue-bright);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 30;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="top">
+      <h1 id="appTitle">Mon Suivi</h1>
+      <div class="date-pill" id="todayLabel"></div>
+    </header>
+
+    <!-- ONGLET 1 : AUJOURD'HUI -->
+    <main id="view-today">
+      <section class="med-box">
+        <div class="med-info">
+          <strong id="medNameDisplay">Traitement du soir</strong>
+          <span id="medTimeDisplay">Rappel réglé à 17:45</span>
+        </div>
+        <button class="med-btn" id="medToggleBtn" onclick="toggleMed()">À prendre</button>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title">Humeur de la journée</h2>
+        <p class="sub">Appuie simplement sur le niveau qui te correspond.</p>
+
+        <div class="moment-block">
+          <div class="moment-header">
+            <span>🌅 Matin</span>
+            <span class="moment-status" id="status-morning">Non noté</span>
+          </div>
+          <div class="mood-row" data-moment="morning"></div>
+        </div>
+
+        <div class="moment-block">
+          <div class="moment-header">
+            <span>☀️ Midi</span>
+            <span class="moment-status" id="status-noon">Non noté</span>
+          </div>
+          <div class="mood-row" data-moment="noon"></div>
+        </div>
+
+        <div class="moment-block">
+          <div class="moment-header">
+            <span>🌙 Soir</span>
+            <span class="moment-status" id="status-evening">Non noté</span>
+          </div>
+          <div class="mood-row" data-moment="evening"></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title">Note du jour (optionnel)</h2>
+        <textarea id="dayNote" placeholder="Un mot sur ta journée, ton sommeil ou ce que tu ressens..."></textarea>
+        <div class="row-actions">
+          <button class="btn-secondary" onclick="saveNoteManual()">Enregistrer la note</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- ONGLET 2 : HISTORIQUE -->
+    <main id="view-history" style="display:none;">
+      <section class="card">
+        <h2 class="card-title">Évolution sur 7 jours</h2>
+        <p class="sub">Moyenne journalière de ton humeur (1 = très bas, 5 = très bien).</p>
+        <div id="sevenDayChart"></div>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title">Historique daté</h2>
+        <p class="sub">Toutes tes entrées sont enregistrées avec leur date.</p>
+        <div class="row-actions">
+          <button class="btn-secondary" onclick="copyHistorySummary()">Copier un résumé</button>
+        </div>
+      </section>
+      <div id="historyList"></div>
+    </main>
+
+    <!-- ONGLET 3 : RAPPELS & RÉGLAGES -->
+    <main id="view-settings" style="display:none;">
+      <section class="card">
+        <h2 class="card-title">Rappel du soir</h2>
+        <p class="sub">Choisis ton heure habituelle entre 17h30 et 18h (ou autre horaire).</p>
+
+        <label class="sub" for="settingMedLabel">Nom du traitement</label>
+        <input type="text" id="settingMedLabel" style="margin-bottom:10px;" />
+
+        <label class="sub" for="settingMedTime">Heure du rappel</label>
+        <input type="time" id="settingMedTime" />
+
+        <div class="row-actions">
+          <button class="btn-primary" onclick="saveSettings()">Enregistrer</button>
+          <button class="btn-secondary" onclick="requestNotifPermission()">Activer notif. navigateur</button>
+          <button class="btn-secondary" onclick="downloadCalendarReminder()">Rappel calendrier (.ics)</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title">Astuce Pixel 10 Pro XL</h2>
+        <p class="sub" style="margin-bottom:0;">
+          Pour une alarme ou notification fiable à l'heure pile même l'écran éteint, utilise aussi l'horloge ou l'agenda de ton Pixel avec le fichier <strong>.ics</strong>.
+        </p>
+      </section>
+    </main>
+  </div>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" id="nav-today" onclick="switchTab('today')">
+      <span>💙</span>
+      <span>Aujourd'hui</span>
+    </button>
+    <button class="nav-btn" id="nav-history" onclick="switchTab('history')">
+      <span>📅</span>
+      <span>Historique</span>
+    </button>
+    <button class="nav-btn" id="nav-settings" onclick="switchTab('settings')">
+      <span>⏰</span>
+      <span>Rappels</span>
+    </button>
+  </nav>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const MOODS = [
+      { value: 1, emoji: "🌧️", label: "Très bas" },
+      { value: 2, emoji: "☁️", label: "Bas" },
+      { value: 3, emoji: "🌤️", label: "Neutre" },
+      { value: 4, emoji: "🌊", label: "Bien" },
+      { value: 5, emoji: "✨", label: "Très bien" }
+    ];
+
+    const STORAGE_KEY = "mon_suivi_doux_v1";
+
+    function getDateKeyOffset(offsetDays = 0) {
+      const d = new Date();
+      d.setDate(d.getDate() + offsetDays);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function getTodayKey() {
+      return getDateKeyOffset(0);
+    }
+
+    function formatFrenchDate(dateKey) {
+      const [y, m, d] = dateKey.split("-").map(Number);
+      const dt = new Date(y, m - 1, d);
+      return dt.toLocaleDateString("fr-FR", {
+        weekday: "short",
+        day: "numeric",
+        month: "short"
+      });
+    }
+
+    function formatShortDay(dateKey) {
+      const [y, m, d] = dateKey.split("-").map(Number);
+      const dt = new Date(y, m - 1, d);
+      return dt.toLocaleDateString("fr-FR", { weekday: "short" }).replace(".", "");
+    }
+
+    function formatFullFrenchDate(dateKey) {
+      const [y, m, d] = dateKey.split("-").map(Number);
+      const dt = new Date(y, m - 1, d);
+      return dt.toLocaleDateString("fr-FR", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+      });
+    }
+
+    function loadState() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) {
+        return {
+          settings: {
+            medName: "Traitement du soir",
+            medTime: "17:45"
+          },
+          entries: {}
+        };
+      }
+      try {
+        return JSON.parse(raw);
+      } catch {
+        return {
+          settings: { medName: "Traitement du soir", medTime: "17:45" },
+          entries: {}
+        };
+      }
+    }
+
+    let state = loadState();
+
+    function ensureTodayEntry() {
+      const key = getTodayKey();
+      if (!state.entries[key]) {
+        state.entries[key] = {
+          moods: { morning: null, noon: null, evening: null },
+          medTaken: false,
+          medTakenAt: null,
+          note: ""
+        };
+      }
+      return state.entries[key];
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.remove("show"), 2200);
+    }
+
+    function renderMoodButtons() {
+      const today = ensureTodayEntry();
+      document.querySelectorAll(".mood-row").forEach((row) => {
+        const moment = row.dataset.moment;
+        const currentVal = today.moods[moment];
+        row.innerHTML = "";
+        MOODS.forEach((m) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "mood-btn" + (currentVal === m.value ? " active" : "");
+          btn.innerHTML = `<span class="emoji">${m.emoji}</span><span>${m.label}</span>`;
+          btn.onclick = () => selectMood(moment, m.value);
+          row.appendChild(btn);
+        });
+
+        const found = MOODS.find((x) => x.value === currentVal);
+        document.getElementById("status-" + moment).textContent = found
+          ? `${found.emoji} ${found.label}`
+          : "Non noté";
+      });
+    }
+
+    function selectMood(moment, value) {
+      const today = ensureTodayEntry();
+      today.moods[moment] = today.moods[moment] === value ? null : value;
+      saveState();
+      renderMoodButtons();
+      showToast("Humeur enregistrée");
+    }
+
+    function toggleMed() {
+      const today = ensureTodayEntry();
+      today.medTaken = !today.medTaken;
+      if (today.medTaken) {
+        const now = new Date();
+        today.medTakenAt = now.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+        showToast("Prise notée à " + today.medTakenAt);
+      } else {
+        today.medTakenAt = null;
+        showToast("Prise marquée comme non effectuée");
+      }
+      saveState();
+      renderToday();
+    }
+
+    function saveNoteManual() {
+      const today = ensureTodayEntry();
+      today.note = document.getElementById("dayNote").value.trim();
+      saveState();
+      showToast("Note enregistrée");
+    }
+
+    function renderToday() {
+      const key = getTodayKey();
+      const today = ensureTodayEntry();
+      document.getElementById("todayLabel").textContent = formatFrenchDate(key);
+      document.getElementById("medNameDisplay").textContent = state.settings.medName || "Traitement du soir";
+      document.getElementById("medTimeDisplay").textContent = `Rappel réglé à ${state.settings.medTime || "17:45"}`;
+
+      const btn = document.getElementById("medToggleBtn");
+      if (today.medTaken) {
+        btn.textContent = today.medTakenAt ? `Pris (${today.medTakenAt})` : "Pris";
+        btn.classList.add("taken");
+      } else {
+        btn.textContent = "Valider prise";
+        btn.classList.remove("taken");
+      }
+
+      document.getElementById("dayNote").value = today.note || "";
+      renderMoodButtons();
+    }
+
+    function getDayMoodAverage(entry) {
+      if (!entry || !entry.moods) return null;
+      const vals = [entry.moods.morning, entry.moods.noon, entry.moods.evening].filter(
+        (v) => typeof v === "number"
+      );
+      if (!vals.length) return null;
+      return vals.reduce((a, b) => a + b, 0) / vals.length;
+    }
+
+    function renderSevenDayChart() {
+      const container = document.getElementById("sevenDayChart");
+      const days = [];
+      for (let i = -6; i <= 0; i++) {
+        const key = getDateKeyOffset(i);
+        const avg = getDayMoodAverage(state.entries[key]);
+        days.push({
+          key,
+          label: formatShortDay(key),
+          avg
+        });
+      }
+
+      const validAvgs = days.map((d) => d.avg).filter((v) => v !== null);
+      const overallAvg = validAvgs.length
+        ? (validAvgs.reduce((a, b) => a + b, 0) / validAvgs.length).toFixed(1)
+        : null;
+
+      const width = 440;
+      const height = 165;
+      const padLeft = 26;
+      const padRight = 14;
+      const padTop = 18;
+      const padBottom = 28;
+      const plotW = width - padLeft - padRight;
+      const plotH = height - padTop - padBottom;
+
+      const xForIndex = (idx) =>
+        days.length === 1
+          ? padLeft + plotW / 2
+          : padLeft + (idx / (days.length - 1)) * plotW;
+
+      const yForValue = (val) =>
+        padTop + ((5 - val) / 4) * plotH;
+
+      let gridLines = "";
+      [1, 3, 5].forEach((level) => {
+        const y = yForValue(level);
+        gridLines += `
+          <line x1="${padLeft}" y1="${y}" x2="${width - padRight}" y2="${y}"
+                stroke="rgba(148, 168, 200, 0.16)" stroke-dasharray="3 3" stroke-width="1" />
+          <text x="${padLeft - 7}" y="${y + 4}" fill="#94a8c8" font-size="10" text-anchor="end">${level}</text>
+        `;
+      });
+
+      const points = days
+        .map((d, idx) => (d.avg !== null ? { x: xForIndex(idx), y: yForValue(d.avg), avg: d.avg } : null))
+        .filter(Boolean);
+
+      let linePath = "";
+      if (points.length >= 2) {
+        linePath = points
+          .map((p, idx) => `${idx === 0 ? "M" : "L"} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`)
+          .join(" ");
+      }
+
+      const dots = points
+        .map(
+          (p) => `
+          <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4.5"
+                  fill="#60a5fa" stroke="#080e1a" stroke-width="2" />
+        `
+        )
+        .join("");
+
+      const xLabels = days
+        .map(
+          (d, idx) => `
+          <text x="${xForIndex(idx).toFixed(1)}" y="${height - 7}"
+                fill="${idx === days.length - 1 ? "#60a5fa" : "#94a8c8"}"
+                font-size="10.5" font-weight="${idx === days.length - 1 ? "700" : "500"}"
+                text-anchor="middle">${d.label}</text>
+        `
+        )
+        .join("");
+
+      container.innerHTML = `
+        <div class="chart-wrap">
+          <svg class="chart-svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="Graphique d'humeur sur 7 jours">
+            ${gridLines}
+            ${linePath ? `<path d="${linePath}" fill="none" stroke="#3b82f6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />` : ""}
+            ${dots}
+            ${xLabels}
+          </svg>
+          <div class="chart-legend">
+            <span>${validAvgs.length} jour(s) renseigné(s) sur 7</span>
+            <span class="chart-avg">${overallAvg ? `Moyenne : ${overallAvg} / 5` : "Aucune donnée récente"}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function moodChipText(val) {
+      const m = MOODS.find((x) => x.value === val);
+      return m ? `${m.emoji} ${m.label}` : "—";
+    }
+
+    function renderHistory() {
+      renderSevenDayChart();
+
+      const container = document.getElementById("historyList");
+      const keys = Object.keys(state.entries).sort((a, b) => b.localeCompare(a));
+
+      if (!keys.length) {
+        container.innerHTML = `<div class="card"><p class="sub" style="margin:0;">Aucune donnée enregistrée pour le moment.</p></div>`;
+        return;
+      }
+
+      container.innerHTML = keys.map((k) => {
+        const e = state.entries[k];
+        const medBadge = e.medTaken
+          ? `<span class="badge ok">✓ Pris${e.medTakenAt ? " à " + e.medTakenAt : ""}</span>`
+          : `<span class="badge wait">Non validé</span>`;
+
+        return `
+          <article class="history-item">
+            <div class="history-top">
+              <div class="history-date">${formatFullFrenchDate(k)}</div>
+              ${medBadge}
+            </div>
+            <div class="moments-grid">
+              <div class="moment-chip"><span>Matin</span>${moodChipText(e.moods.morning)}</div>
+              <div class="moment-chip"><span>Midi</span>${moodChipText(e.moods.noon)}</div>
+              <div class="moment-chip"><span>Soir</span>${moodChipText(e.moods.evening)}</div>
+            </div>
+            ${e.note ? `<div class="note-box">${escapeHtml(e.note)}</div>` : ""}
+          </article>
+        `;
+      }).join("");
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function copyHistorySummary() {
+      const keys = Object.keys(state.entries).sort((a, b) => b.localeCompare(a));
+      const lines = keys.map((k) => {
+        const e = state.entries[k];
+        const med = e.medTaken ? `Traitement: Oui (${e.medTakenAt || "ok"})` : "Traitement: Non";
+        return `${k} | Matin: ${moodChipText(e.moods.morning)} | Midi: ${moodChipText(e.moods.noon)} | Soir: ${moodChipText(e.moods.evening)} | ${med}${e.note ? " | Note: " + e.note : ""}`;
+      });
+      navigator.clipboard?.writeText(lines.join("\n")).then(
+        () => showToast("Résumé copié"),
+        () => showToast("Copie impossible sur ce navigateur")
+      );
+    }
+
+    function renderSettings() {
+      document.getElementById("settingMedLabel").value = state.settings.medName || "Traitement du soir";
+      document.getElementById("settingMedTime").value = state.settings.medTime || "17:45";
+    }
+
+    function saveSettings() {
+      state.settings.medName = document.getElementById("settingMedLabel").value.trim() || "Traitement du soir";
+      state.settings.medTime = document.getElementById("settingMedTime").value || "17:45";
+      saveState();
+      renderToday();
+      showToast("Réglages enregistrés");
+    }
+
+    function requestNotifPermission() {
+      if (!("Notification" in window)) {
+        showToast("Notifications non supportées ici");
+        return;
+      }
+      Notification.requestPermission().then((perm) => {
+        showToast(perm === "granted" ? "Notifications activées" : "Notification refusée ou bloquée");
+      });
+    }
+
+    function downloadCalendarReminder() {
+      const [hh, mm] = (state.settings.medTime || "17:45").split(":");
+      const now = new Date();
+      const start = new Date(now.getFullYear(), now.getMonth(), now.getDate(), Number(hh), Number(mm), 0);
+      if (start < now) {
+        start.setDate(start.getDate() + 1);
+      }
+      const end = new Date(start.getTime() + 15 * 60000);
+
+      const fmt = (dt) => {
+        const p = (n) => String(n).padStart(2, "0");
+        return `${dt.getFullYear()}${p(dt.getMonth() + 1)}${p(dt.getDate())}T${p(dt.getHours())}${p(dt.getMinutes())}00`;
+      };
+
+      const title = state.settings.medName || "Traitement du soir";
+      const ics = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//Mon Suivi Doux//FR",
+        "BEGIN:VEVENT",
+        `UID:${Date.now()}@monsuidoux.local`,
+        `DTSTART:${fmt(start)}`,
+        `DTEND:${fmt(end)}`,
+        `SUMMARY:${title}`,
+        "RRULE:FREQ=DAILY",
+        "END:VEVENT",
+        "END:VCALENDAR"
+      ].join("\r\n");
+
+      const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "rappel-traitement.ics";
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Fichier calendrier téléchargé");
+    }
+
+    function checkForegroundReminder() {
+      const today = ensureTodayEntry();
+      if (today.medTaken) return;
+
+      const [hh, mm] = (state.settings.medTime || "17:45").split(":").map(Number);
+      const now = new Date();
+      if (now.getHours() === hh && now.getMinutes() === mm && Notification.permission === "granted") {
+        new Notification(state.settings.medName || "Traitement du soir", {
+          body: "C'est l'heure de ton traitement."
+        });
+      }
+    }
+
+    function switchTab(tab) {
+      ["today", "history", "settings"].forEach((t) => {
+        document.getElementById("view-" + t).style.display = t === tab ? "block" : "none";
+        document.getElementById("nav-" + t).classList.toggle("active", t === tab);
+      });
+      if (tab === "history") renderHistory();
+      if (tab === "settings") renderSettings();
+      if (tab === "today") renderToday();
+    }
+
+    renderToday();
+    setInterval(checkForegroundReminder, 30000);
+  </script>
+</body>
+</html>
